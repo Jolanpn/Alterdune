@@ -31,6 +31,11 @@ int Item::getQuantity()const {
     return quantity;
 }
 
+void Item::addQuantity(int x){
+    quantity += x;
+    return;
+}
+
 bool Item::isUsable()const{
     return quantity > 0;
 }
@@ -45,7 +50,7 @@ bool Item::use(){
 
 #pragma region Function
 void print_item(const Item& item){
-    cout << "Item : " << item.getName() << endl;
+    cout << "\nItem : " << item.getName() << endl;
     cout << "Effect : " << effect_to_string(item.getEffect()) << endl;
     cout << "Value : " << item.getStat() << endl;
     return;

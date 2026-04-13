@@ -21,6 +21,7 @@ class Item{
         int getStat()const;
         int getQuantity()const;
 
+        void addQuantity(int x);
         bool use();
         bool isUsable()const;
         ~Item();

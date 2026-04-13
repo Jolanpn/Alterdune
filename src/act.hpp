@@ -11,6 +11,4 @@ struct Act{
 
 extern std::map<std::string, Act> Act_List;
 
-void initialize_act(const std::string& filepath);
-
 #endif //ACT_HPP

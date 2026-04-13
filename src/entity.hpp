@@ -3,6 +3,7 @@
 #define ENTITY_HPP
 
 #include "item.hpp"
+#include "act.hpp"
 #include <string>
 #include <vector>
 #include <iostream>
@@ -40,12 +41,17 @@ void print_entity(const Entity& ent);
 class Player : public Entity{
     private:
         int killcount;
+        std::vector<Item> inventory; 
 
     public:
         Player(std::string name, int mHp, int atk, int def, std::vector<Item> inventory);
         ~Player() = default;
         int getKillcount()const;
         void increaseKillcount();
+
+        const std::vector<Item>& getInventory()const;
+        void addItem(Item& item);
+        void printInventory();
 };
 #pragma endregion
 
@@ -57,13 +63,19 @@ class Monster : public Entity{
         int max_mercy;
         int current_mercy;
         EntityType monsterType;
+        std::vector<Act> actions;
 
     public:
-        Monster(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        Monster(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot, EntityType type, std::vector<Act> actions);
         ~Monster() = default;
         int getCurrentMercy() const;
+        int getMaxMercy() const;
         void addMercy(int x);
-        int getNbLoot();
+        int getNbLoot()const;
+        EntityType getEntityType()const;
+        
+        const std::vector<Act>& getActions()const;
+        bool mercyValiddity()const;
 };
 #pragma endregion
 #endif //ENTITY_HPP

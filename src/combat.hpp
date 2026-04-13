@@ -4,13 +4,16 @@
 
 #include "entity.hpp"
 
-#include <string>
 
-class combat{
+class Combat{
     private:
+        int nb_turn;
+        Player player;
+        Monster monster;
 
     public:
-        void combat_phase(Player& player, Monster& ennemy);
-    
+        Combat(Player& player, Monster& monster, int nb_turn = 0);
+        void combat_phase();
+        int getNb_turn()const;
 };
-#endif
+#endif // COMBAT_HPP

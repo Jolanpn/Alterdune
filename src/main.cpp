@@ -7,7 +7,6 @@
 using namespace std;
 
 #pragma region function unit test
-
 void init_item_print(){
     Item tmp = Item("test", HEAL, 10, 3);
     print_item(tmp);
@@ -21,6 +20,7 @@ void init_item_print(){
     cout << "Item test passed\n" << endl;
     return;
 }
+
 
 void test_entity(){
     //test Entitye
@@ -56,21 +56,30 @@ void test_entity(){
 
 
     //test Monster
-    Monster m("Dragon", 300, 40, 20, 100, 3);
-
+    vector<Act> noActs;
+    Monster m("Dragon", 300, 40, 20, 100, 3, BOSS, noActs);
     print_entity(m);
 
-    assert(m.getName() == "Dragon");
-    assert(m.getNbLoot() == 3);
+    assert(m.getName()         == "Dragon");
+    assert(m.getNbLoot()       == 3);
+    assert(m.getEntityType()   == BOSS);
+    assert(m.getCurrentMercy() == 0);
+    assert(m.getMaxMercy()     == 100);
+    assert(!m.mercyValiddity());
 
-    m.addMercy(10);
-    assert(m.getCurrentMercy() == 10);
+    m.addMercy(60);
+    assert(m.getCurrentMercy() == 60);
+    assert(!m.mercyValiddity());
 
+    m.addMercy(60);
+    assert(m.getCurrentMercy() == 100);
+    assert(m.mercyValiddity());
+
+    cout << "Mercy : " << m.getCurrentMercy() << "/" << m.getMaxMercy() << "\n";
     cout << "Monster test passed\n" << endl;
     return;
 }
 
-#pragma endregion
 
 void unit_test(){
     cout << "Choose which unit test to validate : " << endl;
@@ -87,6 +96,9 @@ void unit_test(){
     }
     return;
 }
+
+#pragma endregion
+
 
 int main(){
     unit_test();
