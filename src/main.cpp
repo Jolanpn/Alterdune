@@ -9,11 +9,15 @@ using namespace std;
 #pragma region function unit test
 
 void init_item_print(){
-    Item tmp = Item("test", HEAL, 10);
+    Item tmp = Item("test", HEAL, 10, 3);
     print_item(tmp);
-    assert(tmp.name == "test");
-    assert(effect_to_string(tmp.effect) == "HEAL");
-    assert(tmp.stat == 10);
+    assert(tmp.getName() == "test");
+    assert(effect_to_string(tmp.getEffect()) == "HEAL");
+    assert(tmp.getStat()== 10);
+    assert(tmp.getQuantity()== 3);
+    bool used = tmp.use();
+    assert(used == true);
+    assert(tmp.getQuantity()== 2);
     cout << "Item test passed\n" << endl;
     return;
 }

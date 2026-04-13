@@ -4,20 +4,29 @@
 #include <iostream>
 #include <string>
 
-enum effects {HEAL, DAMAGE, BUFF, DEBUFF};
+enum Effect {HEAL, DAMAGE, BUFF, DEBUFF};
 
 class Item{
-    public:
+    private:
         std::string name;
-        effects effect;
+        Effect effect;
         int stat;
-        
-        Item(std::string name, effects effect, int stat);
+        int quantity;
 
+    public:
+        Item(std::string name, Effect effect, int stat, int quantity = 0);
+
+        std::string getName()const;
+        Effect getEffect()const;
+        int getStat()const;
+        int getQuantity()const;
+
+        bool use();
+        bool isUsable()const;
         ~Item();
 };
 
 void print_item(const Item& item);
-std::string effect_to_string(effects effect);
+std::string effect_to_string(Effect effect);
 
 #endif //ITEM_HPP

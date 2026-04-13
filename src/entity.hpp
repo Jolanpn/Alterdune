@@ -19,7 +19,7 @@ class Entity{
         int def;
 
     public:
-        Entity(std::string name, int mhp, int atk, int defense);
+        Entity(std::string name, int mhp, int atk = 0, int defense = 0);
         virtual ~Entity() = default;
 
         std::string getName()const;

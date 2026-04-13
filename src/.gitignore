@@ -40,5 +40,5 @@
 # debug information files
 *.dwo
 
-#mac file
+#type added
 *.Ds_Store

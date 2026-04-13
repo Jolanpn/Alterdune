@@ -5,7 +5,7 @@
 using namespace std;
 
 #pragma region Class Entity
-Entity::Entity(string name, int mhp, int atk = 0, int defense = 0){
+Entity::Entity(string name, int mhp, int atk, int defense){
     this->name = name;
     this->mHp = mhp;
     this->cHp = mHp;
