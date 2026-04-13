@@ -17,11 +17,22 @@ Item::~Item()
 #pragma endregion
 
 #pragma region Function
-void print_item(Item item){
+void print_item(const Item& item){
     cout << "Item : " << item.name << endl;
-    cout << "Effect : " << item.effect << endl;
+    cout << "Effect : " << effect_to_string(item.effect) << endl;
     cout << "Value : " << item.stat << endl;
     return;
+}
+
+
+string effect_to_string(effects effect){
+    switch(effect){
+        case HEAL : return "HEAL";
+        case DAMAGE : return "DAMAGE";
+        case DEBUFF : return "DEBUFF";
+        case BUFF : return "BUFF";
+        default : return "NONE";
+    }
 }
 
 #pragma endregion

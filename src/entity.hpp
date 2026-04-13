@@ -4,30 +4,35 @@
 
 #include "item.hpp"
 #include <string>
-#include <list>
+#include <vector>
 #include <iostream>
-using namespace std;
+
 
 enum EntityType {NORMAL, MINIBOSS, BOSS};
 #pragma region Entity
 class Entity{
     protected:
-        string name;
+        std::string name;
         int mHp;
         int cHp;
         int atk;
         int def;
 
     public:
-        Entity(string name, int mhp, int atk, int defense);
-        
-        string getName()const;
+        Entity(std::string name, int mhp, int atk, int defense);
+        virtual ~Entity() = default;
+
+        std::string getName()const;
         int getmHp()const;
+        int getAtk()const;
         int getDefense()const;
+        int getcHp() const;
 
         void takeDamage(int x);
         void heal(int x);
 };
+
+void print_entity(const Entity& ent);
 #pragma endregion
 
 
@@ -37,7 +42,8 @@ class Player : public Entity{
         int killcount;
 
     public:
-        Player(string name, int mHp, int atk, int def, list<Item> inventory);
+        Player(std::string name, int mHp, int atk, int def, std::vector<Item> inventory);
+        ~Player() = default;
         int getKillcount()const;
         void increaseKillcount();
 };
@@ -48,12 +54,14 @@ class Player : public Entity{
 class Monster : public Entity{
     private:
         int nb_loot;
-        int mercy;
+        int max_mercy;
+        int current_mercy;
         EntityType monsterType;
 
     public:
-        Monster(string name, int mHp, int atk ,int def, int nb_loot);
-        int getMercy() const;
+        Monster(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        ~Monster() = default;
+        int getCurrentMercy() const;
         void addMercy(int x);
         int getNbLoot();
 };

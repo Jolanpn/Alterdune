@@ -1,4 +1,4 @@
-#include "entity.hpp"
+/*#include "entity.hpp"
 #include <random>
 #include <iostream>
 using namespace std;
@@ -63,3 +63,4 @@ class combat{
         list<string> actions = {"ATTACK", "ACT", "ITEM", "MERCY"};
         map<string, int> effects = {};
 };
+*/

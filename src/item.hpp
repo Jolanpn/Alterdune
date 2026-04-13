@@ -3,21 +3,21 @@
 #define ITEM_HPP
 #include <iostream>
 #include <string>
-using namespace std;
 
 enum effects {HEAL, DAMAGE, BUFF, DEBUFF};
 
 class Item{
     public:
-        string name;
+        std::string name;
         effects effect;
         int stat;
         
-        Item(string name, effects effect, int stat);
+        Item(std::string name, effects effect, int stat);
 
         ~Item();
 };
 
-void print_item(Item item);
+void print_item(const Item& item);
+std::string effect_to_string(effects effect);
 
 #endif //ITEM_HPP

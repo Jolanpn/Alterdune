@@ -1,22 +1,90 @@
 #include <iostream>
 #include <string>
-#include <list>
+#include <vector>
+#include <cassert> //note : pour les fonctions asserts
 #include "item.hpp"
+#include "entity.hpp"
 using namespace std;
 
-#pragma region Fonction test
+#pragma region function unit test
 
-void init_item(){
-    string name = "test";
-    Item tmp = Item(name, HEAL, 10);
+void init_item_print(){
+    Item tmp = Item("test", HEAL, 10);
     print_item(tmp);
+    assert(tmp.name == "test");
+    assert(effect_to_string(tmp.effect) == "HEAL");
+    assert(tmp.stat == 10);
+    cout << "Item test passed\n" << endl;
     return;
 }
+
+void test_entity(){
+    //test Entitye
+    Entity e("knight", 100, 10, 5);
+    print_entity(e);
+
+    assert(e.getName() == "knight");
+    assert(e.getmHp() == 100);
+    assert(e.getDefense() == 5);
+
+    e.takeDamage(30);
+    assert(e.getcHp() == 70);
+
+    e.heal(20);
+    assert(e.getcHp() == 90);
+
+    cout << "Entity test passed\n" << endl;
+
+
+    //test Player
+    vector<Item> inventory;
+    Player p("Hero", 150, 20, 10, inventory);
+
+    print_entity(p);
+
+    assert(p.getName() == "Hero");
+    assert(p.getKillcount() == 0);
+
+    p.increaseKillcount();
+    assert(p.getKillcount() == 1);
+
+    cout << "Player test passed\n" << endl;
+
+
+    //test Monster
+    Monster m("Dragon", 300, 40, 20, 100, 3);
+
+    print_entity(m);
+
+    assert(m.getName() == "Dragon");
+    assert(m.getNbLoot() == 3);
+
+    m.addMercy(10);
+    assert(m.getCurrentMercy() == 10);
+
+    cout << "Monster test passed\n" << endl;
+    return;
+}
+
 #pragma endregion
 
+void unit_test(){
+    cout << "Choose which unit test to validate : " << endl;
+    int choice;
+    cin >> choice;
+    switch(choice){
+        case 1 : 
+            init_item_print();
+            break;
+        case 2:
+            test_entity();
+            break;
+        default : return;
+    }
+    return;
+}
 
 int main(){
-    cout << "test compilation" << endl;
-    init_item();
+    unit_test();
     return 0;
 }
