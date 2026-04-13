@@ -1,15 +1,18 @@
 #include "entity.hpp"
-using namespace std;
+#include <string>
+#include <list>
+#include <iostream>
 
-
-Entity::Entity(std::string n, int mhp, int defense){
-    name = n;
-    mHp = mhp;
-    cHp = mHp;
-    def = defense;
+#pragma region Class Entity
+Entity::Entity(string name, int mhp, int atk = 0, int defense){
+    this->name = name;
+    this->mHp = mhp;
+    this->cHp = mHp;
+    this->atk = atk;
+    this->def = defense;
 }
-std::string Entity::getName()const{
-            return name;
+string Entity::getName()const{
+    return name;
 }
 
 int Entity::getmHp()const{
@@ -20,53 +23,58 @@ int Entity::getDefense()const{
     return def;
 }
 
-int Entity::takeDamage(int x){
+void Entity::takeDamage(int x){
     cHp -= x;
     if(cHp < 0){
         cHp = 0;
     }
+    return;
 }
-int Entity::heal(int x){
+
+void Entity::heal(int x){
     cHp += x;
     if(cHp > mHp){
         cHp = mHp;
     }
-    return cHp;
+    return;
 }
+#pragma endregion
 
-
-Player::Player(std::string name, int mHp, int def, std::list<std::string> items)
-    : Entity(name, mHp, def), inventory(items){
-    this->killcount = 0;
-}
+#pragma region Class Player
+Player::Player(string name, int mHp, int atk, int def, list<Item> inventory) : Entity(name, mHp, def, atk){
+            this->killcount = 0;
+        }
 int Player::getKillcount()const{
     return killcount;
 }
+
 void Player::increaseKillcount(){
     killcount++;
     return;
 }
-std::list<std::string>& Player::getInventory(){
-    return inventory;
-}
 
+#pragma endregion
 
-
-Monster::Monster(string name, int mHp, int def,const list<string>& loots)
-    : Entity(name, mHp, def), loots(loots){
+#pragma region Class Monster
+Monster::Monster(string name, int mHp, int atk ,int def, int nb_loot) : Entity(name, mHp, atk, def){
     this->mercy = 0;
+    this->nb_loot = nb_loot;
 }
-//résumé : garantie aucune modification de la liste des loots à l'extérieur et dans la fonction
-const list<string>& Monster::getLoots() const{
-    return loots;
-}
+
 int Monster::getMercy() const{
-        return mercy;
+    return mercy;
 }
-int Monster::takeMercy(int x){
+
+int Monster::getNbLoot(){
+    return nb_loot;
+}
+
+void Monster::addMercy(int x){
     mercy += x;
     if(mercy > 100){
         mercy = 100;
     }
-    return mercy;
+    return;
 }
+
+#pragma endregion

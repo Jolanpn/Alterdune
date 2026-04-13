@@ -1,7 +1,6 @@
 #include "entity.hpp"
 #include <random>
 #include <iostream>
-#include <bits/stdc++.h>
 using namespace std;
 
 class combat{
