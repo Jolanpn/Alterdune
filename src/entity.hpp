@@ -29,8 +29,11 @@ class Entity{
         int getDefense()const;
         int getcHp() const;
 
+        void setAtk(int x);
+        void setDefense(int x);
         void takeDamage(int x);
         void heal(int x);
+        bool isDead()const;
 };
 
 void print_entity(const Entity& ent);
@@ -49,7 +52,7 @@ class Player : public Entity{
         int getKillcount()const;
         void increaseKillcount();
 
-        const std::vector<Item>& getInventory()const;
+        std::vector<Item>& getInventory();
         void addItem(Item& item);
         void printInventory();
 };
@@ -62,20 +65,54 @@ class Monster : public Entity{
         int nb_loot;
         int max_mercy;
         int current_mercy;
-        EntityType monsterType;
-        std::vector<Act> actions;
+
 
     public:
-        Monster(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot, EntityType type, std::vector<Act> actions);
+        Monster(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
         ~Monster() = default;
         int getCurrentMercy() const;
         int getMaxMercy() const;
         void addMercy(int x);
         int getNbLoot()const;
-        EntityType getEntityType()const;
-        
-        const std::vector<Act>& getActions()const;
+
         bool mercyValiddity()const;
+
+        virtual const std::vector<Act>& getActions() const = 0;
+        virtual EntityType getEntityType() const = 0;
 };
 #pragma endregion
-#endif //ENTITY_HPP
+
+#pragma region Monster Type
+
+class Boss : public Monster{
+    private:
+        std::vector<Act> actions;
+
+    public:
+        Boss(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        const std::vector<Act>& getActions() const override;
+        EntityType getEntityType() const override;
+};
+
+class MiniBoss : public Monster{
+    private:
+        std::vector<Act> actions;
+
+    public:
+        MiniBoss(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        const std::vector<Act>& getActions() const override;
+        EntityType getEntityType() const override;
+};
+
+class Normal : public Monster{
+    private:
+        std::vector<Act> actions;
+
+    public:
+        Normal(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        const std::vector<Act>& getActions() const override;
+        EntityType getEntityType() const override;
+};
+
+#pragma endregion
+#endif

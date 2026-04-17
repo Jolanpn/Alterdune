@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <cassert> //note : pour les fonctions asserts
+#include <cassert> //note : pour les fonctions assert
 #include "item.hpp"
 #include "entity.hpp"
 using namespace std;
@@ -60,11 +60,11 @@ void test_entity(){
     Monster m("Dragon", 300, 40, 20, 100, 3, BOSS, noActs);
     print_entity(m);
 
-    assert(m.getName()         == "Dragon");
-    assert(m.getNbLoot()       == 3);
-    assert(m.getEntityType()   == BOSS);
+    assert(m.getName() == "Dragon");
+    assert(m.getNbLoot() == 3);
+    assert(m.getEntityType() == BOSS);
     assert(m.getCurrentMercy() == 0);
-    assert(m.getMaxMercy()     == 100);
+    assert(m.getMaxMercy() == 100);
     assert(!m.mercyValiddity());
 
     m.addMercy(60);

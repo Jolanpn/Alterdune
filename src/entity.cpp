@@ -32,6 +32,16 @@ int Entity::getDefense()const{
     return def;
 }
 
+void Entity::setAtk(int x){
+    atk += x;
+    return;
+}
+
+void Entity::setDefense(int x){
+    def += x;
+    return;
+}
+
 void Entity::takeDamage(int x){
     cHp -= x;
     if(cHp < 0){
@@ -47,6 +57,12 @@ void Entity::heal(int x){
     }
     return;
 }
+
+bool Entity::isDead()const{
+    if(cHp == 0){return true;}
+    else{return false;}
+}
+
 #pragma endregion
 
 #pragma region Class Player
@@ -62,7 +78,7 @@ void Player::increaseKillcount(){
     return;
 }
 
-const vector<Item>& Player::getInventory()const{
+vector<Item>& Player::getInventory(){
     return inventory;
 }
 
@@ -86,12 +102,10 @@ void Player::printInventory(){
 #pragma endregion
 
 #pragma region Class Monster
-Monster::Monster(string name, int mHp, int atk ,int def, int maxMercy, int nb_loot, EntityType type, vector<Act> actions) : Entity(name, mHp, atk, def){
+Monster::Monster(string name, int mHp, int atk ,int def, int maxMercy, int nb_loot) : Entity(name, mHp, atk, def){
     this->current_mercy = 0;
     this->max_mercy = maxMercy;
     this->nb_loot = nb_loot;
-    this->monsterType = type;
-    this->actions = actions;
 }
 
 int Monster::getCurrentMercy() const{
@@ -106,13 +120,6 @@ int Monster::getNbLoot()const{
     return nb_loot;
 }
 
-EntityType Monster::getEntityType()const{
-    return monsterType;
-}
-
-const vector<Act>& Monster::getActions()const{
-    return actions;
-}
 
 void Monster::addMercy(int x){
     current_mercy += x;
@@ -131,9 +138,16 @@ bool Monster::mercyValiddity()const{
 
 #pragma endregion
 
+#pragma region Entity
+Boss::Boss(string name, int mHp, int atk ,int def, int max_mercy,int nb_loot) : Monster(name, mHp, atk, def, max_mercy, nb_loot){
+    //à completer demain
+}
+#pragma endregion
+
+
 #pragma region function
 
-void print_entity(const Entity& ent){
+void print_entity(const Entity& ent){ //à changer pour envoyer une liste de string pour faire une bonne interface
     cout << "\nName: " << ent.getName() << endl;
     cout << "Max HP: " << ent.getmHp() << endl;
     cout << "Current HP: " << ent.getcHp() << endl;

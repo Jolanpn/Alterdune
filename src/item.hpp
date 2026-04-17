@@ -30,4 +30,4 @@ class Item{
 void print_item(const Item& item);
 std::string effect_to_string(Effect effect);
 
-#endif //ITEM_HPP
+#endif
