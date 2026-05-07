@@ -20,8 +20,7 @@ class Combat{
 
         int getNb_turn()const;
         Player* getPlayer();
-        Monster getMonster();
-        int getNb_turn();
+        Monster* getMonster();
         float getMultiplicator();
         void setMultiplicator(float x); //si on ajoute 20%, x = 0.2 (sinon ce sera beaucoup trop puissant)
 };

@@ -5,10 +5,10 @@
 using namespace std;
 
 #pragma region Class Entity
-Entity::Entity(string name, int mhp, int atk, int defense){
+Entity::Entity(const string& name, int mhp, int atk, int defense){
     this->name = name;
     this->mHp = mhp;
-    this->cHp = mHp;
+    this->cHp = mhp;
     this->atk = atk;
     this->def = defense;
 }
@@ -59,15 +59,15 @@ void Entity::heal(int x){
 }
 
 bool Entity::isDead()const{
-    if(cHp == 0){return true;}
-    else{return false;}
+    return cHp == 0;
 }
 
 #pragma endregion
 
 #pragma region Class Player
-Player::Player(string name, int mHp, int atk, int def, vector<Item> inventory) : Entity(name, mHp, atk, def){
+Player::Player(const string& name, int mHp, int atk, int def, vector<Item> inventory) : Entity(name, mHp, atk, def){
     this->killcount = 0;
+    this->inventory = inventory;
 }
 int Player::getKillcount()const{
     return killcount;
@@ -85,7 +85,7 @@ vector<Item>& Player::getInventory(){
 void Player::addItem(Item& item){
     for(auto& i : inventory){
         if(i.getName() == item.getName()){
-            item.addQuantity(1);
+            i.addQuantity(1);
             return;
         }
     }
@@ -102,7 +102,7 @@ void Player::printInventory(){
 #pragma endregion
 
 #pragma region Class Monster
-Monster::Monster(string name, int mHp, int atk ,int def, int maxMercy, int nb_loot) : Entity(name, mHp, atk, def){
+Monster::Monster(const string& name, int mHp, int atk ,int def, int maxMercy, int nb_loot) : Entity(name, mHp, atk, def){
     this->current_mercy = 0;
     this->max_mercy = maxMercy;
     this->nb_loot = nb_loot;
@@ -130,20 +130,70 @@ void Monster::addMercy(int x){
 }
 
 bool Monster::mercyValiddity()const{
-    if(current_mercy >= max_mercy) return true;
-    else{
-        return false;
-    }
+    return current_mercy >= max_mercy;
 }
 
 #pragma endregion
 
-#pragma region Entity
-Boss::Boss(string name, int mHp, int atk ,int def, int max_mercy,int nb_loot) : Monster(name, mHp, atk, def, max_mercy, nb_loot){
-    //à completer demain
+#pragma region BOSS polymorphisme
+
+Boss::Boss(const string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list) : Monster(name, mHp, atk, def, max_mercy, nb_loot){
+    this->actions = list;
 }
+
+const vector<Act>& Boss::getActions() const{
+    return actions;
+}
+
+EntityType Boss::getEntityType() const{
+    return BOSS;
+}
+
+void Boss::addAction(const Act& act){
+    actions.push_back(act);
+}
+
 #pragma endregion
 
+#pragma region MINIBOSS polymorphisme
+
+MiniBoss::MiniBoss(const string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list) : Monster(name, mHp, atk, def, max_mercy, nb_loot){
+    this->actions = list;
+}
+
+const vector<Act>& MiniBoss::getActions() const{
+    return actions;
+}
+
+EntityType MiniBoss::getEntityType() const{
+    return MINIBOSS;
+}
+
+void MiniBoss::addAction(const Act& act){
+    actions.push_back(act);
+}
+
+#pragma endregion
+
+#pragma region MINIBOSS polymorphisme
+
+Normal::Normal(const string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list) : Monster(name, mHp, atk, def, max_mercy, nb_loot){
+    this->actions = list;
+}
+
+const vector<Act>& Normal::getActions() const{
+    return actions;
+}
+
+EntityType Normal::getEntityType() const{
+    return NORMAL;
+}
+
+void Normal::addAction(const Act& act){
+    actions.push_back(act);
+}
+
+#pragma endregion
 
 #pragma region function
 
@@ -154,6 +204,7 @@ void print_entity(const Entity& ent){ //à changer pour envoyer une liste de str
     cout << "Attack: " << ent.getAtk() << endl;
     cout << "Defence: " << ent.getDefense() << endl;
 }
+
 
 
 #pragma endregion

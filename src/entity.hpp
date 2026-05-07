@@ -20,7 +20,7 @@ class Entity{
         int def;
 
     public:
-        Entity(std::string name, int mhp, int atk = 0, int defense = 0);
+        Entity(const std::string& name, int mhp, int atk = 0, int defense = 0);
         virtual ~Entity() = default;
 
         std::string getName()const;
@@ -47,7 +47,7 @@ class Player : public Entity{
         std::vector<Item> inventory; 
 
     public:
-        Player(std::string name, int mHp, int atk, int def, std::vector<Item> inventory);
+        Player(const std::string& name, int mHp, int atk, int def, std::vector<Item> inventory);
         ~Player() = default;
         int getKillcount()const;
         void increaseKillcount();
@@ -68,7 +68,7 @@ class Monster : public Entity{
 
 
     public:
-        Monster(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        Monster(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
         ~Monster() = default;
         int getCurrentMercy() const;
         int getMaxMercy() const;
@@ -79,6 +79,7 @@ class Monster : public Entity{
 
         virtual const std::vector<Act>& getActions() const = 0;
         virtual EntityType getEntityType() const = 0;
+        virtual void addAction(const Act& act) = 0;
 };
 #pragma endregion
 
@@ -89,9 +90,10 @@ class Boss : public Monster{
         std::vector<Act> actions;
 
     public:
-        Boss(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        Boss(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list);
         const std::vector<Act>& getActions() const override;
         EntityType getEntityType() const override;
+        void addAction(const Act& act) override;
 };
 
 class MiniBoss : public Monster{
@@ -99,9 +101,10 @@ class MiniBoss : public Monster{
         std::vector<Act> actions;
 
     public:
-        MiniBoss(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        MiniBoss(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list);
         const std::vector<Act>& getActions() const override;
         EntityType getEntityType() const override;
+        void addAction(const Act& act) override;
 };
 
 class Normal : public Monster{
@@ -109,9 +112,10 @@ class Normal : public Monster{
         std::vector<Act> actions;
 
     public:
-        Normal(std::string name, int mHp, int atk ,int def, int max_mercy,int nb_loot);
+        Normal(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list);
         const std::vector<Act>& getActions() const override;
         EntityType getEntityType() const override;
+        void addAction(const Act& act) override;
 };
 
 #pragma endregion
