@@ -12,6 +12,7 @@ class Item{
         Effect effect;
         int stat;
         int quantity;
+        std::string desc;
 
     public:
         Item(std::string name, Effect effect, int stat, int quantity = 0);

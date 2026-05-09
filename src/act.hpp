@@ -7,7 +7,7 @@
 struct Act{
     std::string name;
     int mercyValue;
-    string message;
+    std::string message;
 };
 
 extern std::map<std::string, Act> Act_List;
