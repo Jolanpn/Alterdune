@@ -134,6 +134,7 @@ int main() {
     loader.loadActs();
     vector<Item> allItems = loader.loadItems();
     vector<Monster*> allMonsters = loader.loadMonsters();
+    vector<Monster*> bestiaryList;
 
     if (allMonsters.empty()) {
         cerr << "?? pb chargement des monstres\n";
@@ -204,6 +205,17 @@ int main() {
                 combat.combat_phase();
                 encounters++;
 
+                bool monsterDuplicate = false;
+                for(Monster* monsterBestiary : bestiaryList){
+                    if(monsterBestiary->getName() == m->getName()){
+                        monsterDuplicate = true;
+                        break;
+                    }
+                }
+                if(!monsterDuplicate){
+                    bestiaryList.push_back(m);
+                }
+
                 if (player.isDead()){
                     gameover = true;
                     break;
@@ -267,7 +279,12 @@ int main() {
             }
 
             case 4:
-                showBestiary(allMonsters);
+                if(bestiaryList.empty()){
+                    cout << "You're pokeMonster is empty :(" <<endl;
+                }
+                else{
+                    showBestiary(bestiaryList);
+                }
                 pause();
                 break;
 
