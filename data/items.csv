@@ -1,0 +1,14 @@
+name;effect;stat;quantity
+sword;damage;1;1
+little_potion;heal;1;5
+normal_potion;heal;5;2
+big_sword;damage;3;0
+shield;buff;2;1
+leather_armor;buff;1;0
+poison_knife;debuff;8;1
+doomed skull;debuff;27;0
+super_potion;heal;20;0
+scroll_of_death;debuff;999;0
+supersword;damage;5;0
+plate_armor;buff;6;0
+super_armor;buff;15;0
