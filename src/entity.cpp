@@ -1,4 +1,4 @@
-#include "entity.hpp"
+#include "entity.h"
 #include <string>
 #include <list>
 #include <iostream>
@@ -70,6 +70,11 @@ Player::Player(const string& name, int mHp, int atk, int def, vector<Item> inven
     this->killcount = 0;
     this->inventory = inventory;
 }
+
+EntityType Player::getEntityType() const{
+    return PLAYER;
+}
+
 int Player::getKillcount()const{
     return killcount;
 }

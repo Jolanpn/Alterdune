@@ -1,5 +1,5 @@
-#include "combat.hpp"
-#include "frame.hpp"
+#include "combat.h"
+#include "frame.h"
 #include <random>
 using namespace std;
 

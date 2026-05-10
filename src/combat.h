@@ -1,8 +1,8 @@
 #pragma once
-#ifndef COMBAT_HPP
-#define COMBAT_HPP
+#ifndef COMBAT_H
+#define COMBAT_H
 
-#include "entity.hpp"
+#include "entity.h"
 
 
 

@@ -1,5 +1,5 @@
-#include "load.hpp"
-#include "act.hpp"
+#include "load.h"
+#include "act.h"
 #include <fstream>
 #include <sstream>
 #include <stdexcept>

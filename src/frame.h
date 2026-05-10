@@ -1,8 +1,8 @@
 #pragma once
-#ifndef FRAME_HPP
-#define FRAME_HPP
+#ifndef FRAME_H
+#define FRAME_H
 
-#include "entity.hpp"
+#include "entity.h"
 #include <string>
 
 // Forward-declaration pour éviter l'inclusion circulaire avec combat.hpp

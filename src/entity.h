@@ -1,15 +1,15 @@
 #pragma once
-#ifndef ENTITY_HPP
-#define ENTITY_HPP
+#ifndef ENTITY_H
+#define ENTITY_H
 
-#include "item.hpp"
-#include "act.hpp"
+#include "item.h"
+#include "act.h"
 #include <string>
 #include <vector>
 #include <iostream>
 
 
-enum EntityType {NORMAL, MINIBOSS, BOSS};
+enum EntityType {PLAYER, NORMAL, MINIBOSS, BOSS};
 #pragma region Entity
 class Entity{
     protected:
@@ -22,6 +22,8 @@ class Entity{
     public:
         Entity(const std::string& name, int mhp, int atk = 0, int defense = 0);
         virtual ~Entity() = default;
+
+        virtual EntityType getEntityType() const = 0;
 
         std::string getName()const;
         int getmHp()const;
@@ -49,9 +51,10 @@ class Player : public Entity{
     public:
         Player(const std::string& name, int mHp, int atk, int def, std::vector<Item> inventory);
         ~Player() = default;
+        EntityType getEntityType() const override;
+
         int getKillcount()const;
         void increaseKillcount();
-
         std::vector<Item>& getInventory();
         void addItem(Item& item);
         void printInventory();
@@ -78,7 +81,6 @@ class Monster : public Entity{
         bool mercyValiddity()const;
 
         virtual const std::vector<Act>& getActions() const = 0;
-        virtual EntityType getEntityType() const = 0;
         virtual void addAction(const Act& act) = 0;
 };
 #pragma endregion
@@ -90,7 +92,7 @@ class Boss : public Monster{
         std::vector<Act> actions;
 
     public:
-        Boss(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list);
+        Boss(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, std::vector<Act> list);
         const std::vector<Act>& getActions() const override;
         EntityType getEntityType() const override;
         void addAction(const Act& act) override;
@@ -101,7 +103,7 @@ class MiniBoss : public Monster{
         std::vector<Act> actions;
 
     public:
-        MiniBoss(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list);
+        MiniBoss(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, std::vector<Act> list);
         const std::vector<Act>& getActions() const override;
         EntityType getEntityType() const override;
         void addAction(const Act& act) override;
@@ -112,7 +114,7 @@ class Normal : public Monster{
         std::vector<Act> actions;
 
     public:
-        Normal(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, vector<Act> list);
+        Normal(const std::string& name, int mHp, int atk ,int def, int max_mercy,int nb_loot, std::vector<Act> list);
         const std::vector<Act>& getActions() const override;
         EntityType getEntityType() const override;
         void addAction(const Act& act) override;

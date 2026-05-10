@@ -1,9 +1,9 @@
 #pragma once
-#ifndef DATALOADER_HPP
-#define DATALOADER_HPP
+#ifndef DATALOADER_H
+#define DATALOADER_H
 
-#include "entity.hpp"
-#include "item.hpp"
+#include "entity.h"
+#include "item.h"
 #include <string>
 #include <vector>
 #include <stdexcept>
@@ -48,4 +48,4 @@ private:
     std::string filePath(const std::string& filename) const;
 };
 
-#endif // DATALOADER_HPP
+#endif // DATALOADER_H
