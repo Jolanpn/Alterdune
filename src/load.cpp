@@ -12,7 +12,7 @@ using namespace std;
 load::load(const string& dataDir) : dataDir_(dataDir) {}
 
 // ─── filePath ─────────────────────────────────────────────────────────────────
-string load::filePath(const string& ) const {
+string load::filePath(const string& filename) const {
     return dataDir_ + "/" + filename;
 }
 
@@ -129,8 +129,7 @@ vector<Item> load::loadItems() const {
 //   name,type,mhp,atk,def,max_mercy,nb_loot,acts
 //   Slime,NORMAL,80,10,5,3,1,"Taunt|Cry"
 //
-// Renvoie des pointeurs alloués dynamiquement — pensez à les libérer (ou utilisez unique_ptr).
-vector<Monster*> load::loadMonsters() const {
+    vector<Monster*> load::loadMonsters() const {
     vector<Monster*> monsters;
     ifstream file(filePath("monsters.csv"));
 
@@ -176,5 +175,43 @@ vector<Monster*> load::loadMonsters() const {
     }
 
     return monsters;
+}
+
+vector<Act> load::loadActs() const {
+    vector<Act> acts;
+    ifstream file(filePath("act.csv"));
+
+    if (!file.is_open()) {
+        cerr << "[load] Impossible d'ouvrir act.csv\n";
+        return acts;
+    }
+
+    string line;
+    bool firstLine = true;
+
+    while (getline(file, line)) {
+        if (firstLine) { firstLine = false; continue; } // sauter l'en-tête (nom, txt, mercy)
+        if (trim(line).empty()) continue;               // ignorer les lignes vides
+
+        // splitLine doit être configuré pour utiliser la tabulation '\t' si nécessaire
+        vector<string> f = splitLine(line);
+
+        if (f.size() < 3) {
+            cerr << "[load] act.csv — ligne malformée ignorée : " << line << "\n";
+            continue;
+        }
+
+        try {
+            string nom   = f[0];
+            string txt   = f[1];
+            int    mercy = stoi(f[2]);
+
+            acts.emplace_back(nom, txt, mercy);
+        } catch (const exception& e) {
+            cerr << "[load] act.csv — erreur : " << e.what() << " (ligne ignorée)\n";
+        }
+    }
+
+    return acts;
 }
 

@@ -2,8 +2,9 @@
 #include <string>
 #include <vector>
 #include <cassert> //note : pour les fonctions assert
-#include "item.hpp"
-#include "entity.hpp"
+#include "item.h"
+#include "entity.h"
+#include "load.h"
 using namespace std;
 
 #pragma region function unit test
@@ -24,7 +25,7 @@ void init_item_print(){
 
 void test_entity(){
     //test Entitye
-    Entity e("knight", 100, 10, 5);
+    Entity e ("knight", 100, 10, 5);
     print_entity(e);
 
     assert(e.getName() == "knight");
@@ -98,15 +99,56 @@ void unit_test(){
 }
 
 #pragma endregion
-void loader() {
-    DataLoader loader("C:/Users/Paul Fecamp/CLionProjects/Alterdune/data");   // dossier adjacent ./data/
 
-    // Charger les monstres (polymorphes)
+void loader() {
+    load loader;
+
+    // ─── Test loadItems ───────────────────────────────────────────────────────
+    cout << "=== ITEMS ===\n";
+    vector<Item> items = loader.loadItems();
+    if (items.empty()) {
+        cout << "Aucun item chargé.\n";
+    } else {
+        for (const Item& item : items) {
+            cout << "  - " << item.getName()
+                 << " | effet: " << item.getEffect()
+                 << " | stat: "  << item.getStat()
+                 << " | qté: "   << item.getQuantity()
+                 << "\n";
+        }
+    }
+
+    // ─── Test loadMonsters ────────────────────────────────────────────────────
+    cout << "\n=== MONSTERS ===\n";
     vector<Monster*> monsters = loader.loadMonsters();
-    for (Monster* m : monsters) {
-        print_entity(*m);
-        // Nettoyage mémoire
-        delete m;
+    if (monsters.empty()) {
+        cout << "Aucun monstre chargé.\n";
+    } else {
+        for (Monster* m : monsters) {
+            cout << "  - " << m->getName()
+                 << " | type: " << m->getEntityType()
+                 << " | HP: "   << m->getmHp()
+                 << " | ATK: "  << m->getAtk()
+                 << " | DEF: "  << m->getDefense()
+                 << " | mercy: "<< m->getMaxMercy()
+                 << " | loot: " << m->getNbLoot()
+                 << " | acts: [";
+            cout << "]\n";
+            delete m; // libération mémoire
+        }
+    }
+
+    cout << "\n=== ACTS ===\n";
+    vector<Act> acts = loader.loadActs();
+    if (acts.empty()) {
+        cout << "Aucun act chargé.\n";
+    } else {
+        for (const Act& a : acts) {
+            cout << "  - " << a.name
+                 << " | txt: \""  << a.txt << "\""
+                 << " | mercy: "  << a.mercy
+                 << "\n";
+        }
     }
 
 }
