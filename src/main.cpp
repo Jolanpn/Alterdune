@@ -98,9 +98,21 @@ void unit_test(){
 }
 
 #pragma endregion
+void loader() {
+    DataLoader loader("C:/Users/Paul Fecamp/CLionProjects/Alterdune/data");   // dossier adjacent ./data/
+
+    // Charger les monstres (polymorphes)
+    vector<Monster*> monsters = loader.loadMonsters();
+    for (Monster* m : monsters) {
+        print_entity(*m);
+        // Nettoyage mémoire
+        delete m;
+    }
+
+}
 
 
 int main(){
-    unit_test();
+    cout<<"hello world"<<endl ;
     return 0;
 }

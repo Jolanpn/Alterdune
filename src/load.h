@@ -1,93 +1,51 @@
-
-
-#ifndef ALTERDUNE_LOAD_H
-#define ALTERDUNE_LOAD_H
 #pragma once
+#ifndef DATALOADER_HPP
+#define DATALOADER_HPP
 
-#include <vector>
 #include "entity.hpp"
+#include "item.hpp"
+#include <string>
+#include <vector>
+#include <stdexcept>
 
-Database Loader::loadAll()
-{
+// ─── DataLoader ───────────────────────────────────────────────────────────────
+// Charge les fichiers CSV situés dans un dossier adjacent (ex: ./data/).
+//
+// Structure attendue des fichiers :
+//
+//   items.csv
+//     name,effect,stat,quantity
+//     Potion,HEAL,30,3
+//
+//   monsters.csv
+//     name,type,mhp,atk,def,max_mercy,nb_loot,acts
+//     Slime,NORMAL,80,10,5,3,1,"Taunt|Cry"
+//     Toriel,BOSS,200,30,15,5,2,"Comfort|Plead|Joke"
+//
+// ─────────────────────────────────────────────────────────────────────────────
 
-    std::ifstream monsterFile("C:/Users/Paul Fecamp/CLionProjects/Alterdune/data/monsters.csv");
+class load {
+public:
 
-    if (monsterFile.is_open())
-    {
-        std::string line;
+    explicit load(const std::string& dataDir = "C:/Users/Paul Fecamp/CLionProjects/Alterdune/data");
 
-        getline(monsterFile, line);
+    std::vector<Item>    loadItems()    const;
 
-        while (getline(monsterFile, line))
-        {
-            std::stringstream ss(line);
+    // Charge tous les monstres depuis monsters.csv
+    // Renvoie des pointeurs (polymorphisme : Normal / MiniBoss / Boss)
+    std::vector<Monster*> loadMonsters() const;
 
-            Monster m;
+private:
+    std::string dataDir_;
 
-            std::string temp;
+    // Utilitaires
+    static std::vector<std::string> splitLine(const std::string& line, char sep = ',');
+    static std::string              trim(const std::string& s);
+    static Effect                   parseEffect(const std::string& s);
+    static EntityType               parseEntityType(const std::string& s);
+    static std::vector<Act>         parseActs(const std::string& field);
 
-            getline(ss, m.name, ',');
+    std::string filePath(const std::string& filename) const;
+};
 
-            getline(ss, temp, ',');
-            m.level = std::stoi(temp);
-
-            getline(ss, m.type, ',');
-
-            getline(ss, temp, ',');
-            m.hp = std::stoi(temp);
-
-            getline(ss, temp, ',');
-            m.attack = std::stoi(temp);
-
-            getline(ss, temp, ',');
-            m.defense = std::stoi(temp);
-
-            getline(ss, temp, ',');
-            m.xp = std::stoi(temp);
-
-            db.monsters.push_back(m);
-        }
-
-        monsterFile.close();
-    }
-
-    /*
-    =========================
-              ITEMS
-    =========================
-    */
-
-    std::ifstream itemFile("C:/Users/Paul Fecamp/CLionProjects/Alterdune/data/items.csv");
-
-    if (itemFile.is_open())
-    {
-        std::string line;
-
-        getline(itemFile, line);
-
-        while (getline(itemFile, line))
-        {
-            std::stringstream ss(line);
-
-            Item i;
-
-            std::string temp;
-
-            getline(ss, i.name, ',');
-
-            getline(ss, i.type, ',');
-
-            getline(ss, temp, ',');
-            i.value = std::stoi(temp);
-
-            getline(ss, temp, ',');
-            i.rarity = std::stoi(temp);
-
-            db.items.push_back(i);
-        }
-
-        itemFile.close();
-    }
-
-
-#endif //ALTERDUNE_LOAD_H
+#endif // DATALOADER_HPP

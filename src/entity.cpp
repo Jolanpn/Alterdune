@@ -3,6 +3,7 @@
 #include <list>
 #include <iostream>
 using namespace std;
+using std::vector;
 
 #pragma region Class Entity
 Entity::Entity(const string& name, int mhp, int atk, int defense){
