@@ -95,7 +95,7 @@ void Combat::combat_phase(){
                     break;
                 }
 
-                if(index < 0 || index >= inventory.size()){
+                if(index < 0 || index >= (inventory.size()+1)){
                     Frame::frameCombatMessage("Your choice isn't possible.");
                     break;
                 }
