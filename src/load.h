@@ -29,18 +29,16 @@
 class load {
 public:
     explicit load(const std::string& dataDir = "../data");
- 
-    // Remplit la map globale Act_List — à appeler EN PREMIER
+
     void loadActs() const;
  
     std::vector<Item>     loadItems()    const;
-    std::vector<Monster*> loadMonsters() const; // pointeurs → penser à delete
+    std::vector<Monster*> loadMonsters() const;
  
 private:
     std::string dataDir_;
  
-    std::string filePath(const std::string& filename) const; // ← prend bien le nom en param
- 
+    std::string filePath(const std::string& filename) const;
     static std::vector<std::string> splitLine(const std::string& line, char sep = ';');
     static std::string              trim(const std::string& s);
     static Effect                   parseEffect(const std::string& s);

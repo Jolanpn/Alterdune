@@ -6,9 +6,15 @@ big_sword;damage;3;1
 shield;buff;2;1
 leather_armor;buff;1;1
 poison_knife;debuff;8;1
-doomed skull;debuff;27;2
+doomed skull;debuff;27;1
 super_potion;heal;20;1
-scroll_of_death;debuff;999;1
+scroll_of_death;dammage;999;1
 supersword;damage;5;1
 plate_armor;buff;6;1
 super_armor;buff;15;1
+sword;damage;1;1
+sword;damage;1;1
+little_potion;heal;1;5
+normal_potion;heal;5;2
+little_potion;heal;1;5
+little_potion;heal;1;5
