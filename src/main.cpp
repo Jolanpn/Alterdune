@@ -32,7 +32,7 @@ static void showMainMenu(const Player& player, int encounters) {
          << "  |  Monsters : " << encounters << "/" << max_encounter << endl;
     cout << string(60, '-') << endl;
     cout << "  1 - Fight a monster\n";
-    cout << "  2 - Statistiques\n";
+    cout << "  2 - Statistics\n";
     cout << "  3 - Inventory\n";
     cout << "  4 - Bestiary\n";
     cout << "  5 - Quit\n";
@@ -199,7 +199,7 @@ int main() {
                 encounterPool.erase(encounterPool.begin());
 
                 cout << "\nYou enter a fight with : " << m->getName() << "\n";
-                cin.ignore(); // Prépare le buffer pour la pause de fin de combat
+                cin.ignore();
                 
                 Combat combat(&player, m);
                 combat.combat_phase();
@@ -280,7 +280,7 @@ int main() {
 
             case 4:
                 if(bestiaryList.empty()){
-                    cout << "You're pokeMonster is empty :(" <<endl;
+                    cout << "You're monsterdex is empty :(" <<endl;
                 }
                 else{
                     showBestiary(bestiaryList);
