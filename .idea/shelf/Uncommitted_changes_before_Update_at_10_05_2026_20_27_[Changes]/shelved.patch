@@ -1,0 +1,437 @@
+Index: src/load.cpp
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>#include \"load.hpp\"\r\n#include \"act.hpp\"\r\n#include <fstream>\r\n#include <sstream>\r\n#include <stdexcept>\r\n#include <algorithm>\r\n#include <iostream>\r\n\r\nusing namespace std;\r\n\r\n// ─── Constructeur ─────────────────────────────────────────────────────────────\r\nload::load(const string& dataDir) : dataDir_(dataDir) {}\r\n\r\n// ─── filePath ─────────────────────────────────────────────────────────────────\r\nstring load::filePath(const string& ) const {\r\n    return dataDir_ + \"/\" + filename;\r\n}\r\n\r\n// ─── trim : supprime espaces/tabulations en début et fin ──────────────────────\r\nstring load::trim(const string& s) {\r\n    size_t start = s.find_first_not_of(\" \\t\\r\\n\");\r\n    size_t end   = s.find_last_not_of (\" \\t\\r\\n\");\r\n    return (start == string::npos) ? \"\" : s.substr(start, end - start + 1);\r\n}\r\n\r\n// ─── splitLine ────────────────────────────────────────────────────────────────\r\n// Gère les champs entre guillemets (\"act1|act2\") pour éviter les faux séparateurs.\r\nvector<string> load::splitLine(const string& line, char sep) {\r\n    vector<string> fields;\r\n    string current;\r\n    bool inQuotes = false;\r\n\r\n    for (char c : line) {\r\n        if (c == '\"') {\r\n            inQuotes = !inQuotes;\r\n        } else if (c == sep && !inQuotes) {\r\n            fields.push_back(trim(current));\r\n            current.clear();\r\n        } else {\r\n            current += c;\r\n        }\r\n    }\r\n    fields.push_back(trim(current));\r\n    return fields;\r\n}\r\n\r\n// ─── parseEffect ──────────────────────────────────────────────────────────────\r\nEffect load::parseEffect(const string& s) {\r\n    string up = s;\r\n    transform(up.begin(), up.end(), up.begin(), ::toupper);\r\n    if (up == \"HEAL\")   return HEAL;\r\n    if (up == \"DAMAGE\") return DAMAGE;\r\n    if (up == \"BUFF\")   return BUFF;\r\n    if (up == \"DEBUFF\") return DEBUFF;\r\n    throw invalid_argument(\"Effet inconnu : \" + s);\r\n}\r\n\r\n// ─── parseEntityType ──────────────────────────────────────────────────────────\r\nEntityType load::parseEntityType(const string& s) {\r\n    string up = s;\r\n    transform(up.begin(), up.end(), up.begin(), ::toupper);\r\n    if (up == \"NORMAL\")   return NORMAL;\r\n    if (up == \"MINIBOSS\") return MINIBOSS;\r\n    if (up == \"BOSS\")     return BOSS;\r\n    throw invalid_argument(\"Type de monstre inconnu : \" + s);\r\n}\r\n\r\n// ─── parseActs ────────────────────────────────────────────────────────────────\r\n// Le champ acts utilise '/' comme séparateur interne : \"Taunt/Cry\"\r\nvector<Act> load::parseActs(const string& field) {\r\n    vector<Act> acts;\r\n    if (field.empty()) return acts;\r\n\r\n    stringstream ss(field);\r\n    string token;\r\n    while (getline(ss, token, '/')) {\r\n        string name = trim(token);\r\n        if (!name.empty()) {\r\n            Act a;\r\n            a.name = name;\r\n            acts.push_back(a);\r\n        }\r\n    }\r\n    return acts;\r\n}\r\n\r\n// ─── loadItems ────────────────────────────────────────────────────────────────\r\n// Format CSV attendu (avec en-tête) :\r\n//   name,effect,stat,quantity\r\n//   Potion,HEAL,30,3\r\nvector<Item> load::loadItems() const {\r\n    vector<Item> items;\r\n    ifstream file(filePath(\"items.csv\"));\r\n\r\n    if (!file.is_open()) {\r\n        cerr << \"[load] Impossible d'ouvrir items.csv\\n\";\r\n        return items;\r\n    }\r\n\r\n    string line;\r\n    bool firstLine = true;\r\n\r\n    while (getline(file, line)) {\r\n        if (firstLine) { firstLine = false; continue; } // sauter l'en-tête\r\n        if (trim(line).empty()) continue;               // ignorer les lignes vides\r\n\r\n        vector<string> f = splitLine(line);\r\n        if (f.size() < 4) {\r\n            cerr << \"[load] items.csv — ligne malformée ignorée : \" << line << \"\\n\";\r\n            continue;\r\n        }\r\n\r\n        try {\r\n            string name     = f[0];\r\n            Effect effect   = parseEffect(f[1]);\r\n            int    stat     = stoi(f[2]);\r\n            int    quantity = stoi(f[3]);\r\n            items.emplace_back(name, effect, stat, quantity);\r\n        } catch (const exception& e) {\r\n            cerr << \"[load] items.csv — erreur : \" << e.what() << \" (ligne ignorée)\\n\";\r\n        }\r\n    }\r\n\r\n    return items;\r\n}\r\n\r\n// ─── loadMonsters ─────────────────────────────────────────────────────────────\r\n// Format CSV attendu (avec en-tête) :\r\n//   name,type,mhp,atk,def,max_mercy,nb_loot,acts\r\n//   Slime,NORMAL,80,10,5,3,1,\"Taunt|Cry\"\r\n//\r\n// Renvoie des pointeurs alloués dynamiquement — pensez à les libérer (ou utilisez unique_ptr).\r\nvector<Monster*> load::loadMonsters() const {\r\n    vector<Monster*> monsters;\r\n    ifstream file(filePath(\"monsters.csv\"));\r\n\r\n    if (!file.is_open()) {\r\n        cerr << \"[load] Impossible d'ouvrir monsters.csv\\n\";\r\n        return monsters;\r\n    }\r\n\r\n    string line;\r\n    bool firstLine = true;\r\n\r\n    while (getline(file, line)) {\r\n        if (firstLine) { firstLine = false; continue; }\r\n        if (trim(line).empty()) continue;\r\n\r\n        vector<string> f = splitLine(line);\r\n        if (f.size() < 8) {\r\n            cerr << \"[load] monsters.csv — ligne malformée ignorée : \" << line << \"\\n\";\r\n            continue;\r\n        }\r\n\r\n        try {\r\n            string     name      = f[0];\r\n            EntityType type      = parseEntityType(f[1]);\r\n            int        mhp       = stoi(f[2]);\r\n            int        atk       = stoi(f[3]);\r\n            int        def       = stoi(f[4]);\r\n            int        maxMercy  = stoi(f[5]);\r\n            int        nbLoot    = stoi(f[6]);\r\n            vector<Act> acts     = parseActs(f[7]);\r\n\r\n            Monster* m = nullptr;\r\n            switch (type) {\r\n                case NORMAL:   m = new Normal  (name, mhp, atk, def, maxMercy, nbLoot, acts); break;\r\n                case MINIBOSS: m = new MiniBoss(name, mhp, atk, def, maxMercy, nbLoot, acts); break;\r\n                case BOSS:     m = new Boss    (name, mhp, atk, def, maxMercy, nbLoot, acts); break;\r\n            }\r\n            if (m) monsters.push_back(m);\r\n\r\n        } catch (const exception& e) {\r\n            cerr << \"[load] monsters.csv — erreur : \" << e.what() << \" (ligne ignorée)\\n\";\r\n        }\r\n    }\r\n\r\n    return monsters;\r\n}\r\n\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/load.cpp b/src/load.cpp
+--- a/src/load.cpp	(revision c48b3e9d6e721b131be58f231cae4df322205d59)
++++ b/src/load.cpp	(date 1778429812892)
+@@ -1,180 +1,238 @@
+ #include "load.hpp"
+ #include "act.hpp"
++
++#include <algorithm>
++#include <cctype>
+ #include <fstream>
+-#include <sstream>
+-#include <stdexcept>
+-#include <algorithm>
+ #include <iostream>
++#include <sstream>
++
++DataLoader::DataLoader(const std::string& dataDir)
++    : dataDir(dataDir) {}
+ 
+-using namespace std;
++std::string DataLoader::filePath(const std::string& filename) const {
++    return dataDir + "/" + filename;
++}
+ 
+-// ─── Constructeur ─────────────────────────────────────────────────────────────
+-load::load(const string& dataDir) : dataDir_(dataDir) {}
++std::string DataLoader::trim(const std::string& str) {
++    size_t start = str.find_first_not_of(" \t\r\n");
++    size_t end   = str.find_last_not_of(" \t\r\n");
+ 
+-// ─── filePath ─────────────────────────────────────────────────────────────────
+-string load::filePath(const string& ) const {
+-    return dataDir_ + "/" + filename;
++    if (start == std::string::npos)
++        return "";
++
++    return str.substr(start, end - start + 1);
+ }
+ 
+-// ─── trim : supprime espaces/tabulations en début et fin ──────────────────────
+-string load::trim(const string& s) {
+-    size_t start = s.find_first_not_of(" \t\r\n");
+-    size_t end   = s.find_last_not_of (" \t\r\n");
+-    return (start == string::npos) ? "" : s.substr(start, end - start + 1);
+-}
++std::vector<std::string>
++DataLoader::splitLine(const std::string& line, char sep) {
+ 
+-// ─── splitLine ────────────────────────────────────────────────────────────────
+-// Gère les champs entre guillemets ("act1|act2") pour éviter les faux séparateurs.
+-vector<string> load::splitLine(const string& line, char sep) {
+-    vector<string> fields;
+-    string current;
++    std::vector<std::string> fields;
++
++    std::string current;
+     bool inQuotes = false;
+ 
+     for (char c : line) {
++
+         if (c == '"') {
+             inQuotes = !inQuotes;
+-        } else if (c == sep && !inQuotes) {
++        }
++        else if (c == sep && !inQuotes) {
+             fields.push_back(trim(current));
+             current.clear();
+-        } else {
++        }
++        else {
+             current += c;
+         }
+     }
++
+     fields.push_back(trim(current));
++
+     return fields;
+ }
+ 
+-// ─── parseEffect ──────────────────────────────────────────────────────────────
+-Effect load::parseEffect(const string& s) {
+-    string up = s;
+-    transform(up.begin(), up.end(), up.begin(), ::toupper);
++Effect DataLoader::parseEffect(const std::string& str) {
++
++    std::string up = str;
++
++    std::transform(
++        up.begin(),
++        up.end(),
++        up.begin(),
++        [](unsigned char c) {
++            return std::toupper(c);
++        }
++    );
++
+     if (up == "HEAL")   return HEAL;
+     if (up == "DAMAGE") return DAMAGE;
+     if (up == "BUFF")   return BUFF;
+     if (up == "DEBUFF") return DEBUFF;
+-    throw invalid_argument("Effet inconnu : " + s);
++
++    throw std::invalid_argument("Unknown effect : " + str);
+ }
+ 
+-// ─── parseEntityType ──────────────────────────────────────────────────────────
+-EntityType load::parseEntityType(const string& s) {
+-    string up = s;
+-    transform(up.begin(), up.end(), up.begin(), ::toupper);
++EntityType DataLoader::parseEntityType(const std::string& str) {
++
++    std::string up = str;
++
++    std::transform(
++        up.begin(),
++        up.end(),
++        up.begin(),
++        [](unsigned char c) {
++            return std::toupper(c);
++        }
++    );
++
+     if (up == "NORMAL")   return NORMAL;
+     if (up == "MINIBOSS") return MINIBOSS;
+     if (up == "BOSS")     return BOSS;
+-    throw invalid_argument("Type de monstre inconnu : " + s);
++
++    throw std::invalid_argument("Unknown monster type : " + str);
+ }
+ 
+-// ─── parseActs ────────────────────────────────────────────────────────────────
+-// Le champ acts utilise '/' comme séparateur interne : "Taunt/Cry"
+-vector<Act> load::parseActs(const string& field) {
+-    vector<Act> acts;
+-    if (field.empty()) return acts;
++std::vector<Act>
++DataLoader::parseActs(const std::string& field) {
++
++    std::vector<Act> acts;
++
++    std::stringstream ss(field);
+ 
+-    stringstream ss(field);
+-    string token;
+-    while (getline(ss, token, '/')) {
+-        string name = trim(token);
+-        if (!name.empty()) {
+-            Act a;
+-            a.name = name;
+-            acts.push_back(a);
++    std::string token;
++
++    while (std::getline(ss, token, '|')) {
++
++        token = trim(token);
++
++        if (!token.empty()) {
++            acts.push_back({token});
+         }
+     }
++
+     return acts;
+ }
+ 
+-// ─── loadItems ────────────────────────────────────────────────────────────────
+-// Format CSV attendu (avec en-tête) :
+-//   name,effect,stat,quantity
+-//   Potion,HEAL,30,3
+-vector<Item> load::loadItems() const {
+-    vector<Item> items;
+-    ifstream file(filePath("items.csv"));
++std::vector<Item> DataLoader::loadItems() const {
++
++    std::vector<Item> items;
+ 
+-    if (!file.is_open()) {
+-        cerr << "[load] Impossible d'ouvrir items.csv\n";
++    std::ifstream file(filePath("items.csv"));
++
++    if (!file) {
++        std::cerr << "Cannot open items.csv\n";
+         return items;
+     }
+ 
+-    string line;
+-    bool firstLine = true;
++    std::string line;
+ 
+-    while (getline(file, line)) {
+-        if (firstLine) { firstLine = false; continue; } // sauter l'en-tête
+-        if (trim(line).empty()) continue;               // ignorer les lignes vides
++    std::getline(file, line); // skip header
+ 
+-        vector<string> f = splitLine(line);
+-        if (f.size() < 4) {
+-            cerr << "[load] items.csv — ligne malformée ignorée : " << line << "\n";
++    while (std::getline(file, line)) {
++
++        if (trim(line).empty())
++            continue;
++
++        auto fields = splitLine(line);
++
++        if (fields.size() != 4) {
++            std::cerr << "Invalid item line : " << line << '\n';
+             continue;
+         }
+ 
+         try {
+-            string name     = f[0];
+-            Effect effect   = parseEffect(f[1]);
+-            int    stat     = stoi(f[2]);
+-            int    quantity = stoi(f[3]);
+-            items.emplace_back(name, effect, stat, quantity);
+-        } catch (const exception& e) {
+-            cerr << "[load] items.csv — erreur : " << e.what() << " (ligne ignorée)\n";
++
++            items.emplace_back(
++                fields[0],
++                parseEffect(fields[1]),
++                std::stoi(fields[2]),
++                std::stoi(fields[3])
++            );
++        }
++        catch (const std::exception& e) {
++            std::cerr << e.what() << '\n';
+         }
+     }
+ 
+     return items;
+ }
+ 
+-// ─── loadMonsters ─────────────────────────────────────────────────────────────
+-// Format CSV attendu (avec en-tête) :
+-//   name,type,mhp,atk,def,max_mercy,nb_loot,acts
+-//   Slime,NORMAL,80,10,5,3,1,"Taunt|Cry"
+-//
+-// Renvoie des pointeurs alloués dynamiquement — pensez à les libérer (ou utilisez unique_ptr).
+-vector<Monster*> load::loadMonsters() const {
+-    vector<Monster*> monsters;
+-    ifstream file(filePath("monsters.csv"));
++std::vector<std::unique_ptr<Monster>>
++DataLoader::loadMonsters() const {
++
++    std::vector<std::unique_ptr<Monster>> monsters;
+ 
+-    if (!file.is_open()) {
+-        cerr << "[load] Impossible d'ouvrir monsters.csv\n";
++    std::ifstream file(filePath("monsters.csv"));
++
++    if (!file) {
++        std::cerr << "Cannot open monsters.csv\n";
+         return monsters;
+     }
+ 
+-    string line;
+-    bool firstLine = true;
++    std::string line;
+ 
+-    while (getline(file, line)) {
+-        if (firstLine) { firstLine = false; continue; }
+-        if (trim(line).empty()) continue;
++    std::getline(file, line); // skip header
+ 
+-        vector<string> f = splitLine(line);
+-        if (f.size() < 8) {
+-            cerr << "[load] monsters.csv — ligne malformée ignorée : " << line << "\n";
++    while (std::getline(file, line)) {
++
++        if (trim(line).empty())
++            continue;
++
++        auto fields = splitLine(line);
++
++        if (fields.size() != 8) {
++            std::cerr << "Invalid monster line : " << line << '\n';
+             continue;
+         }
+ 
+         try {
+-            string     name      = f[0];
+-            EntityType type      = parseEntityType(f[1]);
+-            int        mhp       = stoi(f[2]);
+-            int        atk       = stoi(f[3]);
+-            int        def       = stoi(f[4]);
+-            int        maxMercy  = stoi(f[5]);
+-            int        nbLoot    = stoi(f[6]);
+-            vector<Act> acts     = parseActs(f[7]);
++
++            std::string name = fields[0];
++
++            EntityType type = parseEntityType(fields[1]);
++
++            int mhp      = std::stoi(fields[2]);
++            int atk      = std::stoi(fields[3]);
++            int def      = std::stoi(fields[4]);
++            int mercy    = std::stoi(fields[5]);
++            int nbLoot   = std::stoi(fields[6]);
+ 
+-            Monster* m = nullptr;
++            auto acts = parseActs(fields[7]);
++
+             switch (type) {
+-                case NORMAL:   m = new Normal  (name, mhp, atk, def, maxMercy, nbLoot, acts); break;
+-                case MINIBOSS: m = new MiniBoss(name, mhp, atk, def, maxMercy, nbLoot, acts); break;
+-                case BOSS:     m = new Boss    (name, mhp, atk, def, maxMercy, nbLoot, acts); break;
++
++                case NORMAL:
++                    monsters.push_back(
++                        std::make_unique<Normal>(
++                            name, mhp, atk, def,
++                            mercy, nbLoot, acts
++                        )
++                    );
++                    break;
++
++                case MINIBOSS:
++                    monsters.push_back(
++                        std::make_unique<MiniBoss>(
++                            name, mhp, atk, def,
++                            mercy, nbLoot, acts
++                        )
++                    );
++                    break;
++
++                case BOSS:
++                    monsters.push_back(
++                        std::make_unique<Boss>(
++                            name, mhp, atk, def,
++                            mercy, nbLoot, acts
++                        )
++                    );
++                    break;
+             }
+-            if (m) monsters.push_back(m);
+-
+-        } catch (const exception& e) {
+-            cerr << "[load] monsters.csv — erreur : " << e.what() << " (ligne ignorée)\n";
++        }
++        catch (const std::exception& e) {
++            std::cerr << e.what() << '\n';
+         }
+     }
+ 
+     return monsters;
+-}
+-
++}
+\ No newline at end of file
+Index: src/load.h
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>#pragma once\r\n#ifndef DATALOADER_HPP\r\n#define DATALOADER_HPP\r\n\r\n#include \"entity.hpp\"\r\n#include \"item.hpp\"\r\n#include <string>\r\n#include <vector>\r\n#include <stdexcept>\r\n\r\n// ─── DataLoader ───────────────────────────────────────────────────────────────\r\n// Charge les fichiers CSV situés dans un dossier adjacent (ex: ./data/).\r\n//\r\n// Structure attendue des fichiers :\r\n//\r\n//   items.csv\r\n//     name,effect,stat,quantity\r\n//     Potion,HEAL,30,3\r\n//\r\n//   monsters.csv\r\n//     name,type,mhp,atk,def,max_mercy,nb_loot,acts\r\n//     Slime,NORMAL,80,10,5,3,1,\"Taunt|Cry\"\r\n//     Toriel,BOSS,200,30,15,5,2,\"Comfort|Plead|Joke\"\r\n//\r\n// ─────────────────────────────────────────────────────────────────────────────\r\n\r\nclass load {\r\npublic:\r\n\r\n    explicit load(const std::string& dataDir = \"C:/Users/Paul Fecamp/CLionProjects/Alterdune/data\");\r\n\r\n    std::vector<Item>    loadItems()    const;\r\n\r\n    // Charge tous les monstres depuis monsters.csv\r\n    // Renvoie des pointeurs (polymorphisme : Normal / MiniBoss / Boss)\r\n    std::vector<Monster*> loadMonsters() const;\r\n\r\nprivate:\r\n    std::string dataDir_;\r\n\r\n    // Utilitaires\r\n    static std::vector<std::string> splitLine(const std::string& line, char sep = ',');\r\n    static std::string              trim(const std::string& s);\r\n    static Effect                   parseEffect(const std::string& s);\r\n    static EntityType               parseEntityType(const std::string& s);\r\n    static std::vector<Act>         parseActs(const std::string& field);\r\n\r\n    std::string filePath(const std::string& filename) const;\r\n};\r\n\r\n#endif // DATALOADER_HPP\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/load.h b/src/load.h
+--- a/src/load.h	(revision c48b3e9d6e721b131be58f231cae4df322205d59)
++++ b/src/load.h	(date 1778429800643)
+@@ -1,51 +1,33 @@
+ #pragma once
+-#ifndef DATALOADER_HPP
+-#define DATALOADER_HPP
+ 
+ #include "entity.hpp"
+ #include "item.hpp"
++
++#include <memory>
+ #include <string>
+ #include <vector>
+-#include <stdexcept>
+ 
+-// ─── DataLoader ───────────────────────────────────────────────────────────────
+-// Charge les fichiers CSV situés dans un dossier adjacent (ex: ./data/).
+-//
+-// Structure attendue des fichiers :
+-//
+-//   items.csv
+-//     name,effect,stat,quantity
+-//     Potion,HEAL,30,3
+-//
+-//   monsters.csv
+-//     name,type,mhp,atk,def,max_mercy,nb_loot,acts
+-//     Slime,NORMAL,80,10,5,3,1,"Taunt|Cry"
+-//     Toriel,BOSS,200,30,15,5,2,"Comfort|Plead|Joke"
+-//
+-// ─────────────────────────────────────────────────────────────────────────────
+-
+-class load {
++class DataLoader {
+ public:
+-
+-    explicit load(const std::string& dataDir = "C:/Users/Paul Fecamp/CLionProjects/Alterdune/data");
++    explicit DataLoader(const std::string& dataDir = "data");
+ 
+-    std::vector<Item>    loadItems()    const;
++    std::vector<Item> loadItems() const;
+ 
+-    // Charge tous les monstres depuis monsters.csv
+-    // Renvoie des pointeurs (polymorphisme : Normal / MiniBoss / Boss)
+-    std::vector<Monster*> loadMonsters() const;
++    std::vector<std::unique_ptr<Monster>> loadMonsters() const;
+ 
+ private:
+-    std::string dataDir_;
++    std::string dataDir;
++
++    static std::string trim(const std::string& str);
++
++    static std::vector<std::string>
++    splitLine(const std::string& line, char sep = ',');
++
++    static Effect parseEffect(const std::string& str);
+ 
+-    // Utilitaires
+-    static std::vector<std::string> splitLine(const std::string& line, char sep = ',');
+-    static std::string              trim(const std::string& s);
+-    static Effect                   parseEffect(const std::string& s);
+-    static EntityType               parseEntityType(const std::string& s);
+-    static std::vector<Act>         parseActs(const std::string& field);
++    static EntityType parseEntityType(const std::string& str);
++
++    static std::vector<Act> parseActs(const std::string& field);
+ 
+     std::string filePath(const std::string& filename) const;
+-};
+-
+-#endif // DATALOADER_HPP
++};
+\ No newline at end of file

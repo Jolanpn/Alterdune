@@ -1,0 +1,96 @@
+Index: src/load.h
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>#pragma once\r\n#ifndef DATALOADER_H\r\n#define DATALOADER_H\r\n \r\n#include \"entity.h\"\r\n#include \"item.h\"\r\n#include <string>\r\n#include <vector>\r\n#include <stdexcept>\r\n\r\n// ─── DataLoader ───────────────────────────────────────────────────────────────\r\n// Fichiers attendus dans dataDir/ :\r\n//\r\n//   act.csv\r\n//     nom;txt;mercy\r\n//     Taunt;Le monstre vous défie !;15\r\n//\r\n//   items.csv\r\n//     name;effect;stat;quantity\r\n//     Potion;HEAL;30;3\r\n//\r\n//   monsters.csv\r\n//     name;nbloot;entitytype;maxhp;atk;def;maxmercy;acts\r\n//     Slime;1;NORMAL;80;10;5;60;Taunt/Joke\r\n//     Toriel;2;BOSS;200;30;15;100;Comfort/Plead/Joke/Taunt\r\n//\r\n// ─────────────────────────────────────────────────────────────────────────────\r\n\r\nclass load {\r\npublic:\r\n    explicit load(const std::string& dataDir = \"../data\");\r\n \r\n    // Remplit la map globale Act_List — à appeler EN PREMIER\r\n    void loadActs() const;\r\n \r\n    std::vector<Item>     loadItems()    const;\r\n    std::vector<Monster*> loadMonsters() const; // pointeurs → penser à delete\r\n \r\nprivate:\r\n    std::string dataDir_;\r\n \r\n    std::string filePath(const std::string& filename) const; // ← prend bien le nom en param\r\n \r\n    static std::vector<std::string> splitLine(const std::string& line, char sep = ';');\r\n    static std::string              trim(const std::string& s);\r\n    static Effect                   parseEffect(const std::string& s);\r\n    static EntityType               parseEntityType(const std::string& s);\r\n    static std::vector<Act>         parseActs(const std::string& field);\r\n};\r\n \r\n#endif
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/load.h b/src/load.h
+--- a/src/load.h	(revision d4092fb9844cca25231ad3b7386b8e7981bcc294)
++++ b/src/load.h	(date 1778489375882)
+@@ -29,18 +29,16 @@
+ class load {
+ public:
+     explicit load(const std::string& dataDir = "../data");
+- 
+-    // Remplit la map globale Act_List — à appeler EN PREMIER
++
+     void loadActs() const;
+  
+     std::vector<Item>     loadItems()    const;
+-    std::vector<Monster*> loadMonsters() const; // pointeurs → penser à delete
++    std::vector<Monster*> loadMonsters() const;
+  
+ private:
+     std::string dataDir_;
+  
+-    std::string filePath(const std::string& filename) const; // ← prend bien le nom en param
+- 
++    std::string filePath(const std::string& filename) const;
+     static std::vector<std::string> splitLine(const std::string& line, char sep = ';');
+     static std::string              trim(const std::string& s);
+     static Effect                   parseEffect(const std::string& s);
+Index: src/CMakeLists.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+new file mode 100644
+--- /dev/null	(date 1778490458036)
++++ b/src/CMakeLists.txt	(date 1778490458036)
+@@ -0,0 +1,19 @@
++cmake_minimum_required(VERSION 4.2)
++project(Alterdune)
++
++set(CMAKE_CXX_STANDARD 14)
++
++include_directories(src)
++
++add_executable(Alterdune
++        act.h
++        combat.cpp
++        combat.h
++        entity.cpp
++        entity.h
++        item.cpp
++        item.h
++        main.cpp
++        load.cpp
++        load.h
++)
+Index: data/items.csv
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>name;effect;stat;quantity\r\nsword;damage;1;1\r\nlittle_potion;heal;1;5\r\nnormal_potion;heal;5;2\r\nbig_sword;damage;3;0\r\nshield;buff;2;1\r\nleather_armor;buff;1;0\r\npoison_knife;debuff;8;1\r\ndoomed skull;debuff;27;0\r\nsuper_potion;heal;20;0\r\nscroll_of_death;debuff;999;0\r\nsupersword;damage;5;0\r\nplate_armor;buff;6;0\r\nsuper_armor;buff;15;0
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/data/items.csv b/data/items.csv
+--- a/data/items.csv	(revision d4092fb9844cca25231ad3b7386b8e7981bcc294)
++++ b/data/items.csv	(date 1778490675429)
+@@ -1,14 +1,14 @@
+ name;effect;stat;quantity
+-sword;damage;1;1
++sword;damage;4;1
+ little_potion;heal;1;5
+ normal_potion;heal;5;2
+-big_sword;damage;3;0
++big_sword;damage;6;1
+ shield;buff;2;1
+-leather_armor;buff;1;0
++leather_armor;buff;1;1
+ poison_knife;debuff;8;1
+-doomed skull;debuff;27;0
+-super_potion;heal;20;0
+-scroll_of_death;debuff;999;0
+-supersword;damage;5;0
+-plate_armor;buff;6;0
+-super_armor;buff;15;0
+\ No newline at end of file
++doomed skull;debuff;27;1
++super_potion;heal;20;1
++scroll_of_death;debuff;999;1
++supersword;damage;5;1
++plate_armor;buff;6;1
++super_armor;buff;15;1
